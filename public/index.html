@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reposi-story</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
+<style>
+:root{--bg:#fafafa;--card:#fff;--fg:#17171b;--mut:#6b6b76;--line:#e5e5ea;--ac:#3b4cdb}
+@media(prefers-color-scheme:dark){:root{--bg:#101013;--card:#19191e;--fg:#f2f2f5;--mut:#9d9da8;--line:#2d2d35;--ac:#8d99ff;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+input,textarea,select{width:100%;margin-bottom:6px}
+button{cursor:pointer;transition:.15s}button:hover{border-color:var(--ac)}button:active{transform:scale(.96)}
+.pri{background:var(--fg);color:var(--bg);white-space:nowrap}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+body:not([data-state=home]) #home,body:not([data-state=load]) #load,body:not([data-state=work]) #work,body[data-state=load] #toast{display:none}
+.center{min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;gap:8px}
+h1{font:800 clamp(2.8rem,9vw,6rem)/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.04em;margin:0}
+.bar{display:flex;gap:6px;width:min(620px,92vw);padding:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px #0001}
+.bar:focus-within{border-color:var(--ac)}#url{border:0;margin:0;min-width:0}
+.how{display:flex;gap:36px;flex-wrap:wrap;justify-content:center;color:var(--mut)}
+#steps{list-style:none;padding:0;text-align:left;color:var(--mut)}#steps li:before{content:"○  "}#steps .ok{color:var(--fg)}#steps .ok:before{content:"✓  "}
+#steps .now{background:linear-gradient(90deg,var(--mut) 30%,var(--fg) 50%,var(--mut) 70%) 0/200%;-webkit-background-clip:text;color:transparent;animation:sh 1.5s linear infinite}
+@keyframes sh{to{background-position:-200%}}
+#top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 20px;position:sticky;top:0;background:var(--bg);z-index:2}
+#brand{font-weight:800;border:0;background:none;margin-right:auto}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border:1px solid var(--line);border-radius:12px}
+.seg:before{content:"";position:absolute;inset:3px 50% 3px 3px;border-radius:8px;background:var(--line);transition:.25s}.seg.r:before{transform:translateX(100%)}
+.seg button{border:0;background:none;position:relative;padding:3px 14px}
+#prog{height:2px;background:var(--line)}#bar{display:block;height:2px;width:0;background:var(--ac);transition:width .4s}
+main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;padding:20px;max-width:1200px;margin:auto}
+nav{display:flex;gap:4px;margin-bottom:10px}[aria-pressed=true]{border-color:var(--fg)}
+#toc{list-style:none;padding:0}#toc li{display:flex;align-items:center;gap:8px;padding:0 6px;border-radius:8px}#toc li:hover{background:var(--card)}
+#toc input{width:auto;margin:0}#toc button{flex:1;text-align:left;border:0;background:none;padding:4px;color:var(--mut)}#toc .done button{color:var(--fg)}#toc span{cursor:grab;color:var(--mut)}
+#view,#md{width:100%;min-height:75vh;border-radius:14px}
+#view{background:#fff;color:#1f2328;border:1px solid var(--line);padding:32px;overflow:auto}#view{color-scheme:light}#view a{color:#0969da}#view img{max-width:100%}#view pre{background:#f6f8fa;padding:12px;overflow:auto}#view td,#view th{border:1px solid #d0d7de;padding:4px 8px}
+#md{font:13px/1.6 ui-monospace,monospace}
+dialog{width:min(560px,92vw);background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px}dialog::backdrop{background:#0007;backdrop-filter:blur(3px)}
+#cl button{display:block;width:100%;text-align:left;border:0}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 80px;opacity:0;pointer-events:none;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;transition:.3s}#toast.on{translate:-50% 0;opacity:1}
+#gifs img{height:80px;margin:2px;cursor:pointer}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#home{position:relative;isolation:isolate}
+#lens{position:absolute;inset:0;width:100%;height:100%;z-index:-1;mask-image:radial-gradient(ellipse at center,transparent 25%,#000 65%)}
+h1{font-size:clamp(3.2rem,12vw,10rem)}h1 span{display:inline-block}
+.pri{background:linear-gradient(90deg,var(--ac) 50%,var(--fg) 50%) 100%/200%}.pri:hover{background-position:0}
+#go{transition:background-position .35s}
+</style></head><body data-state="home">
+<section id="home" class="center" aria-label="Start"><canvas id="lens" aria-hidden="true"></canvas><h1>Reposi-story</h1><p>Paste a GitHub link. Get a README written from your code.</p>
+<div class="bar"><input id="url" aria-label="GitHub repository" placeholder="github.com/owner/repo"><button id="go" class="pri">Write README</button></div>
+<p><button id="ex">Try an example</button> </p>
+<ol class="how"><li>Paste or drop a link</li><li>Shape the chapters</li><li>Copy or download</li></ol></section>
+<section id="load" class="center"><h2>Writing your story</h2><ol id="steps"><li>Look at the project</li><li>Open the key files</li><li>Write the chapters</li></ol><small id="file"></small></section>
+<section id="work"><header id="top" role="banner"><button id="brand" title="Start over">Reposi-story</button><small id="score"></small>
+<div class="seg" id="seg"><button id="pv">Preview</button><button id="mk">Markdown</button></div>
+<button id="cm" title="Ctrl or ⌘ + K">Actions</button><button id="copy">Copy</button><button id="dl" class="pri">Download</button></header>
+<div id="prog"><i id="bar"></i></div><main><aside>
+<nav><button data-p="ch" aria-pressed="true">Chapters</button><button data-p="de">Details</button><button data-p="me">Media</button></nav>
+<div id="ch"><small>Tick to include, click a name to edit, drag to reorder. Grey names are still empty.</small><ul id="toc"></ul></div>
+<div id="de" hidden>
+<input id="author" placeholder="Author name"><input id="email" placeholder="Contact email"><input id="site" placeholder="Website or social link"><input id="bugurl" placeholder="Bug tracker link"><input id="shot" placeholder="Screenshot or demo GIF URL">
+<textarea id="known" placeholder="Known issues, one per line"></textarea><textarea id="road" placeholder="Roadmap, one per line"></textarea><textarea id="thanks" placeholder="Acknowledgments, one per line"></textarea>
+<select id="state"><option value="">Project status</option><option>Actively maintained</option><option>Work in progress</option><option>Looking for maintainers</option><option>No longer maintained</option></select></div><div id="me" hidden>
+<button id="svg">Download demo.svg</button><p>An animated terminal made from your project's commands. Commit it next to README.md.</p>
+<input id="q" placeholder="Search GIPHY"><button id="find">Search</button><div id="gifs"></div><small>Powered by GIPHY</small></div></aside>
+<div><div id="view"></div><textarea id="md" hidden aria-label="README markdown"></textarea></div></main></section>
+<dialog id="ed"><form method="dialog"><h3 id="eh"></h3><p id="ep"></p><textarea id="et" rows="12" aria-label="Chapter markdown"></textarea>
+<button class="pri" value="save">Save chapter</button> <button value="reset">Restore draft</button> <button value="">Cancel</button></form></dialog>
+<dialog id="cmd"><input id="cq" placeholder="Search actions" aria-label="Search actions"><div id="cl"></div></dialog>
+<div id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id),F='```';
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,G=!calm&&window.gsap;if(G&&window.Flip)G.registerPlugin(Flip);
+const NAMES={banner:'Banner',badges:'Badges',about:'About',features:'Features',demo:'Demo',how:'How it works',stack:'Built with',tree:'Project structure',prereq:'Prerequisites',install:'Installation',config:'Configuration',build:'Build',run:'Run',test:'Tests',usage:'Usage',api:'API endpoints',inputs:'Terraform inputs',road:'Roadmap',known:'Known issues',bugs:'Bug reports',contrib:'Contributing',security:'Security',changelog:'Changelog',faq:'FAQ',state:'Project status',license:'License',authors:'Author and contact',thanks:'Acknowledgments'};
+let order=Object.keys(NAMES),off=new Set,S={},R=null,dirty=false,cmds=[],gifs=[],over={},cur,T;
+const code=a=>a.length?F+'bash\n'+a.join('\n')+'\n'+F:'';
+const list=id=>$(id).value.split('\n').filter(x=>x.trim()).map(x=>'- '+x.trim()).join('\n');
+async function api(u){const r=await fetch(u),j=await r.json().catch(()=>({error:'Backend not reachable. Run npm run dev.'}));if(!r.ok||j.error)throw Error(j.error||'Request failed');return j}
+async function run(){
+if($('go').disabled)return;
+const m=$('url').value.trim().match(/^(?:.*github\.com[\/:])?([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[\/?#].*)?$/);
+if(!m)return say('Enter a link like github.com/owner/repo');
+if(dirty&&!confirm('Replace your edits with a new draft?'))return;
+const q='/api/analyze?repo='+encodeURIComponent(m[1]+'/'+m[2]);
+$('go').disabled=true;document.body.dataset.state='load';say('Reading the repository…');
+const step=setTimeout(()=>say('Reading every file…'),600);
+try{const x=await api(q);over={};gifs=[];R=x;draft();
+for(const[k,v]of Object.entries(x.extra))if(v)S[k]=v;
+S.todos=x.todos;S.ghIssues=[S.ghIssues,x.fixmes].filter(Boolean).join('\n');
+dirty=false;build();say(`Read ${x.stats.files} files and ${x.stats.lines.toLocaleString()} lines in ${x.stats.seconds} s`);
+api(q+'&ai=1').then(o=>{if(R!==x||!Object.keys(o).length)return;Object.assign(S,o);if(dirty)return say('AI text is ready. Toggle any chapter to apply it.');build();say('AI chapters added')}).catch(e=>say('AI writing failed: '+e.message));
+}catch(e){say(e.message)}finally{clearTimeout(step);$('go').disabled=false;document.body.dataset.state=R?'work':'home'}}
+
+function draft(){
+const {repo,langs,paths,files,issues}=R,has=p=>paths.includes(p),n=repo.name,u=repo.html_url;
+let pre=[],ins=[],bld=[],go=[],tst=[];
+if(files['package.json']){let p={};try{p=JSON.parse(files['package.json'])}catch{}const s=p.scripts||{},pm=has('pnpm-lock.yaml')?'pnpm':has('yarn.lock')?'yarn':'npm';
+pre.push('Node.js '+(p.engines?.node||''),pm);ins.push(pm+' install');if(s.build)bld.push(pm+' run build');for(const k of['dev','start'])if(s[k]){go.push(pm+' run '+k);break}if(s.test)tst.push(pm+' test')}
+if(has('requirements.txt')||has('pyproject.toml')){pre.push('Python 3','pip');ins.push(has('requirements.txt')?'pip install -r requirements.txt':'pip install .');const e=['main.py','app.py','cli.py'].find(has);if(e)go.push('python '+e);if(paths.some(p=>/(^|\/)test_.*\.py$/.test(p)))tst.push('pytest')}
+const add=(f,need,b,r,t)=>{if(has(f)){pre.push(need);if(b)bld.push(b);if(r)go.push(r);if(t)tst.push(t)}};
+add('Cargo.toml','Rust and Cargo','cargo build --release','cargo run','cargo test');
+add('go.mod','Go','go build ./...',has('main.go')&&'go run .','go test ./...');
+add('pom.xml','JDK and Maven','mvn package','','mvn test');
+add('gradlew','JDK','./gradlew build','','./gradlew test');
+add('CMakeLists.txt','CMake and a C/C++ compiler','cmake -S . -B build\ncmake --build build','','ctest --test-dir build');
+add('Makefile','make','make');
+add('Dockerfile','Docker (optional)',`docker build -t ${n.toLowerCase()} .`,`docker run --rm ${n.toLowerCase()}`);
+if(!go.length&&has('index.html'))go.push('# open index.html in your browser');
+cmds=[`git clone ${u}.git`,`cd ${n}`,...ins,...bld,...go,...tst].filter(x=>!x.startsWith('#'));
+const env=Object.entries(files).filter(([p])=>p.endsWith('.env.example')).flatMap(([,t])=>t.split('\n').map(l=>l.match(/^([A-Z0-9_]+)=/)?.[1]).filter(Boolean));
+const tf=Object.entries(files).filter(([p])=>p.endsWith('variables.tf')).flatMap(([,t])=>[...t.matchAll(/variable\s+"([^"]+)"\s*\{([\s\S]*?)\n\}/g)].map(v=>`| \`${v[1]}\` | ${v[2].match(/description\s*=\s*"([^"]*)"/)?.[1]||''} |`));
+const b=(l,p)=>`![${l}](https://img.shields.io/github/${p}/${repo.full_name}?style=for-the-badge)`;
+const doc=re=>paths.find(p=>re.test(p));
+const top=[...new Set(paths.map(p=>p.includes('/')?p.split('/')[0]+'/':p))].slice(0,25);
+S={banner:`![${n}](https://capsule-render.vercel.app/api?type=waving&color=2236c9&height=200&section=header&text=${encodeURIComponent(n)}&fontColor=ffffff)`,
+badges:repo.private?'':[b('Stars','stars'),b('Forks','forks'),b('Issues','issues'),b('License','license'),b('Last commit','last-commit')].join(' '),
+about:repo.description||'_TODO: say what this project does and who it is for._',
+features:'_TODO: list the main features._',
+how:'',usage:go.length?'Start the project:\n\n'+code(go):'',faq:'',
+stack:Object.keys(langs).map(l=>`\`${l}\``).join(' '),
+tree:F+'text\n'+top.join('\n')+'\n'+F,
+prereq:[...new Set(pre)].map(x=>'- '+x.trim()).join('\n'),
+install:code([`git clone ${u}.git`,`cd ${n}`,...ins]),
+config:env.length?'Copy `.env.example` to `.env` and set:\n\n'+env.map(v=>`- \`${v}\``).join('\n'):'',
+build:code(bld),run:code(go),test:code(tst),
+inputs:tf.length?'| Name | Description |\n|---|---|\n'+tf.join('\n'):'',
+contrib:(doc(/^CONTRIBUTING/i)?`Read [the contributing guide](${doc(/^CONTRIBUTING/i)}).\n\n`:'')+'1. Fork the repository\n2. Create a branch: `git checkout -b feature/my-change`\n3. Commit and push your changes\n4. Open a pull request',
+security:doc(/SECURITY\.md$/i)?`See the [security policy](${doc(/SECURITY\.md$/i)}).`:'',
+changelog:doc(/^CHANGELOG/i)?`See the [changelog](${doc(/^CHANGELOG/i)}).`:'',
+license:repo.license?`Released under ${repo.license.name}.`+(doc(/^LICENSE/i)?` See [LICENSE](${doc(/^LICENSE/i)}).`:''):'',
+ghIssues:issues.map(i=>`- [${i.title.replace(/[\[\]<>]/g,'')}](${i.html_url})`).join('\n')};
+}
+
+function sections(){return{...base(),...over}}
+function base(){const bug=$('bugurl').value||R.repo.html_url+'/issues';
+return{...S,demo:[cmds.length?'![Terminal demo](demo.svg)':'',$('shot').value?`![Demo](${$('shot').value})`:'',...gifs.map(g=>`<img src="${g}" alt="GIF" width="300">`)].filter(Boolean).join('\n\n'),
+road:[list('road').replace(/^- /gm,'- [ ] '),S.todos].filter(Boolean).join('\n'),known:[list('known'),S.ghIssues].filter(Boolean).join('\n'),
+bugs:`Found a bug? [Open an issue](${bug}) with steps to reproduce, expected result and actual result.`,
+state:$('state').value,thanks:list('thanks'),
+authors:[$('author').value||R.repo.owner.login,$('email').value&&`<${$('email').value}>`,$('site').value,`[GitHub](${R.repo.owner.html_url})`].filter(Boolean).join('  \n')}}
+
+function build(){if(!R)return;document.body.dataset.state='work';const s=sections(),on=order.filter(k=>!off.has(k)),full=on.filter(k=>s[k]);
+const head=['banner','badges'],slug=t=>t.toLowerCase().replace(/ /g,'-');
+const top=full.filter(k=>head.includes(k)).map(k=>s[k]),body=full.filter(k=>!head.includes(k));
+$('md').value=[...top,'# '+R.repo.name,'## Contents\n\n'+body.map(k=>`- [${NAMES[k]}](#${slug(NAMES[k])})`).join('\n'),...body.map(k=>`## ${NAMES[k]}\n\n${s[k]}`)].join('\n\n')+'\n';
+$('score').textContent=`${full.length} of ${on.length} chapters written`;$('bar').style.width=100*full.length/(on.length||1)+'%';toc();
+render()}
+async function render(){const v=$('view');v.innerHTML=DOMPurify.sanitize(marked.parse($('md').value));
+v.querySelectorAll('h2').forEach(h=>h.id=h.textContent.toLowerCase().replace(/ /g,'-'));
+v.querySelectorAll('img[src="demo.svg"]').forEach(i=>i.src='data:image/svg+xml,'+encodeURIComponent(demo()));
+v.querySelectorAll('code.language-mermaid').forEach(c=>{const d=document.createElement('div');d.className='mermaid';d.textContent=c.textContent;c.parentNode.replaceWith(d)});
+try{await mermaid.run({nodes:v.querySelectorAll('.mermaid')})}catch{}}
+function demo(){const x=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;'),l=cmds.join('\n').split('\n'),T=l.length*1.2+3;
+return`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="${70+l.length*26}" font-family="monospace" font-size="15"><rect width="100%" height="100%" rx="10" fill="#111a3d"/><circle cx="22" cy="22" r="6" fill="#ff6b6b"/><circle cx="42" cy="22" r="6" fill="#ffc93c"/><circle cx="62" cy="22" r="6" fill="#51cf66"/><style>${l.map((_,i)=>{const a=(i*1.2/T*100).toFixed(1);return`.l${i}{animation:k${i} ${T}s infinite}@keyframes k${i}{0%,${a}%{opacity:0}${+a+1}%,100%{opacity:1}}`}).join('')}</style>${l.map((c,i)=>`<text class="l${i}" x="20" y="${60+i*26}" fill="#fff"><tspan fill="#ffc93c">$ </tspan>${x(c)}</text>`).join('')}</svg>`}
+
+const HINT={api:'HTTP routes found in the code.',banner:'Header image at the top.',badges:'Live stats such as stars and licence.',about:'What the project does and who it is for.',features:'What people can do with it.',demo:'Screenshots, GIFs and the terminal animation.',how:'How data moves through the code.',stack:'Languages and tools used.',tree:'The main folders and files.',prereq:'What to install first.',install:'Commands to set it up.',config:'Environment variables and settings.',build:'How to compile or bundle it.',run:'How to start it.',test:'How to run the test suite.',usage:'A real example of using it.',inputs:'Terraform variables.',road:'What is planned next.',known:'Problems you already know about.',bugs:'Where to report a bug.',contrib:'How others can help.',security:'How to report a vulnerability.',changelog:'What changed between versions.',faq:'Answers to common questions.',state:'Whether it is still maintained.',license:'What others may do with the code.',authors:'Who made it and how to reach them.',thanks:'People and projects to credit.'};
+function toc(){const st=G&&window.Flip&&$('toc').offsetParent&&document.querySelector('#toc li')?Flip.getState('#toc li'):null,s=R?sections():{};$('toc').replaceChildren(...order.map(k=>{const li=document.createElement('li');li.draggable=true;li.dataset.flipId=k;li.className=s[k]?'done':'';
+li.innerHTML=`<input type="checkbox" aria-label="Include ${NAMES[k]}" ${off.has(k)?'':'checked'}><button title="${HINT[k]} Alt + arrows to move.">${NAMES[k]}</button><span aria-hidden="true">⠿</span>`;
+li.firstChild.onchange=e=>{e.target.checked?off.delete(k):off.add(k);change()};li.children[1].onclick=()=>edit(k);
+li.ondragstart=e=>e.dataTransfer.setData('chapter',k);
+li.ondrop=e=>{const f=e.dataTransfer.getData('chapter');if(!f)return;e.preventDefault();e.stopPropagation();const i=order.indexOf(k);order.splice(order.indexOf(f),1);order.splice(i,0,f);toc();change()};
+li.onkeydown=e=>{if(!e.altKey||!/Arrow(Up|Down)/.test(e.key))return;e.preventDefault();const i=order.indexOf(k),j=i+(e.key=='ArrowUp'?-1:1);if(order[j]){[order[i],order[j]]=[order[j],order[i]];toc();change();$('toc').children[j].children[1].focus()}};
+return li}));if(st)Flip.from(st,{targets:'#toc li',duration:.35})}
+function edit(k){if(!R)return;cur=k;$('eh').textContent=NAMES[k];$('ep').textContent=HINT[k];$('et').value=sections()[k]||'';$('ed').returnValue='';$('ed').showModal()}
+function change(){if(dirty&&!confirm('Rebuild and replace your manual edits?'))return;dirty=false;build()}
+function save(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+const say=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(T);T=setTimeout(()=>$('toast').classList.remove('on'),5000);
+const i=t.startsWith('Reading the')?0:t.startsWith('Reading ')?1:t.startsWith('Writing')?2:-1;if(i<0)return;[...$('steps').children].forEach((li,j)=>li.className=j<i?'ok':j==i?'now':'');$('file').textContent=i==1?t.slice(8):''};
+$('go').onclick=run;$('url').onkeydown=e=>e.key=='Enter'&&run();
+document.ondragover=e=>e.preventDefault();document.ondrop=e=>{const t=e.dataTransfer.getData('text').trim(),link=/github\.com[\/:]/i.test(t);if(e.target.matches?.('textarea,input:not(#url)')||(!link&&e.target.id=='url'))return;e.preventDefault();if(link){$('url').value=t;run()}};
+['author','email','site','bugurl','shot','known','road','thanks','state'].forEach(i=>$(i).onchange=change);
+$('md').oninput=()=>dirty=true;
+function mode(raw){$('md').hidden=!raw;$('view').hidden=raw;$('seg').classList.toggle('r',raw);if(!raw)render()}
+$('pv').onclick=()=>mode(false);$('mk').onclick=()=>mode(true);
+$('ed').onclose=()=>{const v=$('ed').returnValue;if(v=='save')over[cur]=$('et').value;else if(v=='reset')delete over[cur];else return;off.delete(cur);change()};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>['ch','de','me'].forEach(i=>{$(i).hidden=i!=b.dataset.p;document.querySelector(`[data-p=${i}]`).ariaPressed=i==b.dataset.p}));
+$('ex').onclick=()=>{$('url').value='expressjs/express';run()};
+$('brand').onclick=()=>document.body.dataset.state='home';
+const acts=()=>[['Copy README',()=>$('copy').click()],['Download README.md',()=>$('dl').click()],['Download demo.svg',()=>$('svg').click()],['Switch preview or markdown',()=>mode($('md').hidden)],['Start over',()=>$('brand').click()],...order.map(k=>['Edit '+NAMES[k],()=>edit(k)])];
+function palette(){const q=$('cq').value.toLowerCase();$('cl').replaceChildren(...acts().filter(x=>x[0].toLowerCase().includes(q)).slice(0,7).map(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{$('cmd').close();f()};return b}))}
+function openCmd(){if($('cmd').open||!R)return;$('cq').value='';palette();$('cmd').showModal()}
+$('cm').onclick=openCmd;document.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=='k'){e.preventDefault();openCmd()}};
+$('cq').oninput=palette;$('cq').onkeydown=e=>e.key=='Enter'&&$('cl').firstChild?.click();
+$('copy').onclick=()=>navigator.clipboard.writeText($('md').value).then(()=>say('Copied'));
+$('dl').onclick=()=>save('README.md',$('md').value);
+$('svg').onclick=()=>cmds.length?save('demo.svg',demo()):say('Analyse a repository first.');
+$('find').onclick=async()=>{try{const found=await api('/api/gifs?q='+encodeURIComponent($('q').value||R?.repo.language||'coding'));
+$('gifs').replaceChildren(...found.map(g=>{const i=new Image;i.src=g.url;i.alt=g.title;i.onclick=()=>{gifs.push(i.src);say('GIF added to Demo');change()};return i}))}catch(e){say(e.message)}};
+const h=document.querySelector('h1');h.setAttribute('aria-label',h.textContent);h.innerHTML=[...h.textContent].map(c=>`<span aria-hidden="true">${c}</span>`).join('');
+if(G){G.from('h1 span',{yPercent:70,opacity:0,rotate:8,stagger:.045,duration:.7,ease:'back.out(2)'});
+$('go').onpointermove=e=>{const r=$('go').getBoundingClientRect();G.to('#go',{x:(e.clientX-r.x-r.width/2)*.2,y:(e.clientY-r.y-r.height/2)*.35,duration:.2})};
+$('go').onpointerleave=()=>G.to('#go',{x:0,y:0,duration:.6,ease:'elastic.out(1,.4)'});
+let last='home';new MutationObserver(()=>{const n=document.body.dataset.state;if(n==last)return;last=n;G.fromTo('#'+n,{opacity:0},{opacity:1,duration:.5,clearProps:'opacity'});if(n=='work')G.from('#view>*',{y:16,opacity:0,stagger:.04,clearProps:'all'})}).observe(document.body,{attributeFilter:['data-state']})}
+const cv=$('lens'),cx=cv.getContext('2d'),tale='once upon a commit, your code learned to explain itself. ',glyph='{}()<>;=/+*[]#$&|';let mx,my;
+$('home').onpointermove=e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.x;my=e.clientY-r.y};$('home').onpointerleave=()=>mx=my=null;
+function lens(t){if(!calm)requestAnimationFrame(lens);if(document.body.dataset.state!='home')return;const w=cv.offsetWidth,H=cv.offsetHeight;if(cv.width!=w||cv.height!=H){cv.width=w;cv.height=H}
+cx.clearRect(0,0,w,H);cx.font='14px ui-monospace,monospace';const cs=getComputedStyle(document.body),fg=cs.color,ac=cs.getPropertyValue('--ac'),px=mx??w*(.5+.38*Math.sin(t/2600)),py=my??H*(.5+.34*Math.cos(t/1900));
+for(let r=0;r*24<H;r++)for(let c=0;c*10<w;c++){const x=c*10,y=r*24+16,d=Math.hypot(x-px,y-py),on=d<140;cx.globalAlpha=on?1-d/170:.1;cx.fillStyle=on?ac:fg;cx.fillText(on?tale[(c+r*19)%tale.length]:glyph[(c*7+r*13)%glyph.length],x,y)}}
+lens(0);
+mermaid.initialize({startOnLoad:false});toc();
+</script></body></html>
