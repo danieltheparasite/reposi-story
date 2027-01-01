@@ -169,7 +169,7 @@ function change(){if(dirty&&!confirm('Rebuild and replace your manual edits?'))r
 function save(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click();URL.revokeObjectURL(a.href)}
 const say=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(T);T=setTimeout(()=>$('toast').classList.remove('on'),5000);
 const i=t.startsWith('Reading the')?0:t.startsWith('Reading ')?1:t.startsWith('Writing')?2:-1;if(i<0)return;[...$('steps').children].forEach((li,j)=>li.className=j<i?'ok':j==i?'now':'');$('file').textContent=i==1?t.slice(8):''};
-$('go').onclick=run;$('url').onkeydown=e=>e.key=='Enter'&&run();
+$('go').onclick=run;$('url').onkeydown=e=>{if(e.key=='Enter')run()};
 document.ondragover=e=>e.preventDefault();document.ondrop=e=>{const t=e.dataTransfer.getData('text').trim(),link=/github\.com[\/:]/i.test(t);if(e.target.matches?.('textarea,input:not(#url)')||(!link&&e.target.id=='url'))return;e.preventDefault();if(link){$('url').value=t;run()}};
 ['author','email','site','bugurl','shot','known','road','thanks','state'].forEach(i=>$(i).onchange=change);
 $('md').oninput=()=>dirty=true;
@@ -183,7 +183,7 @@ const acts=()=>[['Copy README',()=>$('copy').click()],['Download README.md',()=>
 function palette(){const q=$('cq').value.toLowerCase();$('cl').replaceChildren(...acts().filter(x=>x[0].toLowerCase().includes(q)).slice(0,7).map(([n,f])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{$('cmd').close();f()};return b}))}
 function openCmd(){if($('cmd').open||!R)return;$('cq').value='';palette();$('cmd').showModal()}
 $('cm').onclick=openCmd;document.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key=='k'){e.preventDefault();openCmd()}};
-$('cq').oninput=palette;$('cq').onkeydown=e=>e.key=='Enter'&&$('cl').firstChild?.click();
+$('cq').oninput=palette;$('cq').onkeydown=e=>{if(e.key=='Enter')$('cl').firstChild?.click()};
 $('copy').onclick=()=>navigator.clipboard.writeText($('md').value).then(()=>say('Copied'));
 $('dl').onclick=()=>save('README.md',$('md').value);
 $('svg').onclick=()=>cmds.length?save('demo.svg',demo()):say('Analyse a repository first.');
